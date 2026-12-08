@@ -1625,7 +1625,7 @@
         </div>
         <div id="qrEnvNotice" style="display: block; background: rgb(254, 242, 242); border: 1.5px solid rgb(248, 113, 113); color: rgb(153, 27, 27); font-size: 13px; font-weight: 700; padding: 8px 10px; border-radius: 12px; text-align: left; line-height: 1.4;">⚠️ <b>為何暫無法直接掃碼？</b><br>目前的網址屬於內部預覽（或本機檔案），外部手機與 iPad 無法連入。您可以先按下方<b>「📱 同畫面體驗學生端」</b>立即測試所有互動，上課前再上傳取得公開網址即可產生可掃描的清晰 QR Code！</div>
         <div style="width:100%; display:flex; gap:6px;">
-          <input id="customPublicUrlInput" type="text" value="https://joseao23.github.io/civic-lesson7/" placeholder="貼上公開網址 (https://...)" style="flex:1; font-size:13px; padding:7px 10px; border-radius:10px; border:1.5px solid #CBD5E1;">
+          <input id="customPublicUrlInput" type="text" value="https://leiemily223-dev.github.io/civic-ppt-antigravity/" placeholder="貼上公開網址 (https://...)" style="flex:1; font-size:13px; padding:7px 10px; border-radius:10px; border:1.5px solid #CBD5E1;">
           <button class="btn btn-primary" style="font-size:13px; padding:6px 10px;" onclick="applyCustomPublicUrl()">更新 QR</button>
         </div>
         <button class="action-btn" style="width:100%; justify-content:center; font-size:15px;" onclick="openStudentSimulator()">📱 同畫面體驗學生端（手機模擬）</button>
@@ -1984,12 +1984,12 @@
     <div class="slide-header editable-item">
       <div class="slide-title editable-text">想一想：父母每天為我們做甚麼？</div>
       <div style="display:flex; gap:8px;">
-        <button class="action-btn amber" id="s4ModeRevealBtn" onclick="setSlide4Mode('reveal')">👆 逐項顯示模式</button>
-        <button class="action-btn secondary" id="s4ModeMatchBtn" onclick="setSlide4Mode('match')">🧩 拖拉配對模式</button>
+        <button class="action-btn secondary" id="s4ModeRevealBtn" onclick="setSlide4Mode('reveal')">👆 逐項顯示模式</button>
+        <button class="action-btn amber" id="s4ModeMatchBtn" onclick="setSlide4Mode('match')">🧩 拖拉配對模式</button>
       </div>
     </div>
 
-    <div class="slide-body single-col" id="s4RevealMode" style="gap:14px;">
+    <div class="slide-body single-col" id="s4RevealMode" style="display:none; gap:14px;">
       <div class="grid-3">
         <div class="info-card editable-item" style="border-top:7px solid #F59E0B; cursor:pointer;" onclick="revealS4Item(0)">
           <svg width="110" height="90" viewBox="0 0 120 96">
@@ -2030,7 +2030,7 @@
       </div>
     </div>
 
-    <div class="slide-body single-col" id="s4MatchMode" style="display:none; gap:14px;">
+    <div class="slide-body single-col" id="s4MatchMode" style="display:grid; gap:14px;">
       <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap;" id="s4Pool">
         <div class="drag-pill" draggable="true" data-ans="eat" onclick="selectMatchPill(this, 's4')">煮好飯菜、夾菜給我們</div>
         <div class="drag-pill" draggable="true" data-ans="sick" onclick="selectMatchPill(this, 's4')">帶看醫生、照顧我們</div>
@@ -3756,7 +3756,7 @@
   let activeRole = isLockedStudentDevice ? 'student' : 'teacher';
   let roomCode = urlParams.get('room') || String(Math.floor(1000 + Math.random() * 9000));
   let sessionId = urlParams.get('sid') || Math.random().toString(36).slice(2, 6);
-  let customPublicBaseUrl = '';
+  let customPublicBaseUrl = 'https://leiemily223-dev.github.io/civic-ppt-antigravity/';
 
   let db = null, auth = null, fbReady = false, fbMod = null;
   let mqttClient = null, mqttReady = false;
@@ -4894,69 +4894,8 @@
 
     let pageHtml = '';
 
-    // ==================== 第 4 頁（idx 3）：父母的日常照顧（對齊老師端 3 張 SVG 卡＋拖拉配對） ====================
-    if (idx === 3) {
-      const s4Items = [
-        { k: 'eat', label: '煮好飯菜、夾菜給我們', ans: 'eat' },
-        { k: 'sick', label: '帶看醫生、照顧我們', ans: 'sick' },
-        { k: 'morning', label: '叫起床、準備早餐', ans: 'morning' }
-      ];
-      const renderPill = (it) => `<div class="stu-drag-pill" draggable="true" data-key="${it.k}" data-cat="${it.ans}" onclick="stuSelectGenericPill(this, 's4')">${it.label}</div>`;
-      const poolHtml = s4Items.filter(it => !stuS4Placements[it.k]).map(renderPill).join('');
-      const zoneHtml = (cat) => {
-        const list = s4Items.filter(it => stuS4Placements[it.k] === cat).map(renderPill).join('');
-        return list || '<span style="color:#94A3B8; font-size:15px; font-weight:700;">拖拉或點擊放入</span>';
-      };
-      const rec = stuLocalAnswers[3];
-      pageHtml = `
-        <div class="stu-slide-frame">
-          <div class="slide-header">
-            <div class="slide-title">想一想：父母每天為我們做甚麼？</div>
-            ${headerTag('🧩 拖拉或點擊配對')}
-          </div>
-          ${renderSubmittedBanner(3)}
-          <div style="font-size:17px; font-weight:800; color:#475569; text-align:center;">請將下方 3 張行為卡拖拉（或點卡片再點類別框）放到對應時段：</div>
-          <div id="stuS4Pool" style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; min-height:48px; background:#FFFBEB; padding:10px; border-radius:14px; border:1.5px solid #FCD34D;">${poolHtml}</div>
-          <div class="grid-3">
-            <div class="info-card" style="border-top:7px solid #F59E0B;">
-              <svg width="100" height="80" viewBox="0 0 120 96">
-                <rect x="10" y="56" width="100" height="12" rx="6" fill="#D97706"></rect>
-                <circle cx="42" cy="40" r="14" fill="#FEF3C7" stroke="#F59E0B" stroke-width="3"></circle>
-                <rect x="66" y="34" width="26" height="22" rx="4" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.5"></rect>
-                <circle cx="96" cy="22" r="12" fill="#FACC15"></circle>
-              </svg>
-              <h3 class="kw-amber">上學前</h3>
-              <div class="stu-drop-zone" data-group="s4" data-accept="morning" onclick="stuAssignGenericZone(this, 's4')">${zoneHtml('morning')}</div>
-            </div>
-            <div class="info-card" style="border-top:7px solid #15803D;">
-              <svg width="100" height="80" viewBox="0 0 120 96">
-                <path d="M26 52 Q26 78 60 78 Q94 78 94 52 Z" fill="#16A34A"></path>
-                <ellipse cx="60" cy="52" rx="34" ry="10" fill="#FFFFFF" stroke="#15803D" stroke-width="2.5"></ellipse>
-                <line x1="72" y1="20" x2="54" y2="50" stroke="#92400E" stroke-width="4" stroke-linecap="round"></line>
-                <line x1="82" y1="24" x2="62" y2="52" stroke="#92400E" stroke-width="4" stroke-linecap="round"></line>
-              </svg>
-              <h3 class="kw-green">吃飯時</h3>
-              <div class="stu-drop-zone" data-group="s4" data-accept="eat" onclick="stuAssignGenericZone(this, 's4')">${zoneHtml('eat')}</div>
-            </div>
-            <div class="info-card" style="border-top:7px solid #1D4ED8;">
-              <svg width="100" height="80" viewBox="0 0 120 96">
-                <rect x="22" y="22" width="76" height="58" rx="14" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"></rect>
-                <rect x="52" y="34" width="16" height="34" rx="3" fill="#DC2626"></rect>
-                <rect x="43" y="43" width="34" height="16" rx="3" fill="#DC2626"></rect>
-              </svg>
-              <h3 class="kw-blue">生病時</h3>
-              <div class="stu-drop-zone" data-group="s4" data-accept="sick" onclick="stuAssignGenericZone(this, 's4')">${zoneHtml('sick')}</div>
-            </div>
-          </div>
-          <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
-            <button class="action-btn green" onclick="stuSubmitS4()">${isDone ? '✅ 已提交答案（點擊更新）' : '✅ 提交答案'}</button>
-            <button class="action-btn secondary" onclick="stuResetS4()">↺ 重新開始</button>
-          </div>
-          ${rec && rec.feedbackHtml ? `<div style="font-size:18px; font-weight:900; text-align:center;">${rec.feedbackHtml}</div>` : ''}
-        </div>`;
-
-    // ==================== 第 8 頁（idx 7）：正面溝通少用「你」多用「我」（對齊老師端 2 欄拖拉分類） ====================
-    } else if (idx === 18) {
+    // ==================== 第 19 頁（idx 18）：正面溝通少用「你」多用「我」（對齊老師端 2 欄拖拉分類） ====================
+    if (idx === 18) {
       const s8Items = [
         { k: 'c1', label: '我想休息一下再溫習', ans: 'me' },
         { k: 'c2', label: '你真沒用！', ans: 'you' },
