@@ -3722,8 +3722,14 @@
   const urlParams = new URLSearchParams(window.location.search);
   const isLockedStudentDevice = urlParams.get('role') === 'student' || window.location.hash.indexOf('student') !== -1;
   const hasUrlRoom = Boolean(urlParams.get('room'));
+  const ACTIVE_ROOM_KEY = 'macau_civic_u7_active_room';
   let activeRole = isLockedStudentDevice ? 'student' : 'teacher';
-  let roomCode = urlParams.get('room') || String(Math.floor(1000 + Math.random() * 9000));
+  let savedTeacherRoom = '';
+  try { savedTeacherRoom = sessionStorage.getItem(ACTIVE_ROOM_KEY) || ''; } catch (e) {}
+  let roomCode = urlParams.get('room') || (activeRole === 'teacher' && savedTeacherRoom ? savedTeacherRoom : String(Math.floor(1000 + Math.random() * 9000)));
+  if (activeRole === 'teacher') {
+    try { sessionStorage.setItem(ACTIVE_ROOM_KEY, roomCode); } catch (e) {}
+  }
   let sessionId = urlParams.get('sid') || Math.random().toString(36).slice(2, 6);
   let customPublicBaseUrl = 'https://leiemily223-dev.github.io/civic-ppt-antigravity/';
 
@@ -3732,6 +3738,7 @@
   let httpsEs = null, httpsReady = false;
   let bc = null;
   let lastStateTs = 0;
+  let lastStuAutoPushTs = 0;
   let roomState = { slideIndex: 0, started: false, forceWhiteboard: false, allowSelfPractice: false, s14Revealed: false, kahootRevealed: {}, kickedStudents: [] };
   let studentsMap = {}; // { studentId: { name, roomCode, answers: { [slideIndex]: payload }, updatedAt } }
 
@@ -3741,7 +3748,7 @@
   let statsViewMode = 'slide';
 
   function getChannelKey() {
-    return `${roomCode}_${sessionId}`;
+    return String(roomCode || '').trim();
   }
 
   function applyIncomingRoomState(data) {
@@ -3756,6 +3763,11 @@
     roomState = data;
     if (stuJoined) {
       renderStudentView();
+      const now = Date.now();
+      if (now - lastStuAutoPushTs > 4000) {
+        lastStuAutoPushTs = now;
+        pushStudentData();
+      }
     }
   }
 
@@ -3873,6 +3885,7 @@
   window.startNewRoomSession = function() {
     saveCurrentRoomToHistory();
     roomCode = String(Math.floor(1000 + Math.random() * 9000));
+    try { sessionStorage.setItem(ACTIVE_ROOM_KEY, roomCode); } catch (e) {}
     sessionId = Math.random().toString(36).slice(2, 6);
     viewingRoomCode = roomCode;
     studentsMap = {};
@@ -4124,9 +4137,9 @@
 
     return new Promise((resolve) => {
       const brokers = [
-        'wss://mqtt.eclipseprojects.io:443/mqtt',
         'wss://broker.emqx.io:8084/mqtt',
-        'wss://broker.hivemq.com:8884/mqtt'
+        'wss://broker.hivemq.com:8884/mqtt',
+        'wss://mqtt.eclipseprojects.io:443/mqtt'
       ];
       let brokerIdx = 0;
       let resolved = false;
@@ -4223,7 +4236,7 @@
   }
 
   function publishHttpsMsg(payloadObj) {
-    if (!httpsReady) return;
+    if (!getChannelKey()) return;
     try {
       fetch(`https://ntfy.sh/${getHttpsTopic()}`, {
         method: 'POST',
@@ -4265,6 +4278,7 @@
           publishHttpsMsg({ kind: 'state', data: { ...roomState, updatedAt: Date.now() } });
         } else {
           publishHttpsMsg({ kind: 'ping', t: Date.now() });
+          if (stuJoined) pushStudentData();
         }
         if (!resolved) { resolved = true; resolve(true); }
       };
@@ -4326,6 +4340,7 @@
       mqttClient.subscribe(`${prefix}/state`, { qos: 1 });
       mqttClient.subscribe(`${prefix}/kick`, { qos: 1 });
       mqttClient.publish(`${prefix}/ping`, JSON.stringify({ t: Date.now() }), { qos: 0 });
+      if (stuJoined) pushStudentData();
     }
   }
 
@@ -4338,7 +4353,7 @@
   function publishMqttStudent(payload) {
     if (!mqttClient || !mqttReady) return;
     const prefix = `macau_civic_u7_v2/${getChannelKey()}`;
-    mqttClient.publish(`${prefix}/students/${payload.studentId}`, JSON.stringify(payload), { qos: 1, retain: false });
+    mqttClient.publish(`${prefix}/students/${payload.studentId}`, JSON.stringify(payload), { qos: 1, retain: true });
   }
 
   const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'family-lesson-app';
@@ -4450,6 +4465,7 @@
     if (mqttClient && mqttReady) {
       const prefix = `macau_civic_u7_v2/${getChannelKey()}`;
       mqttClient.publish(`${prefix}/kick`, JSON.stringify({ studentId, t: Date.now() }), { qos: 1 });
+      mqttClient.publish(`${prefix}/students/${studentId}`, '', { qos: 1, retain: true });
     }
     publishHttpsMsg({ kind: 'kick', studentId, t: Date.now() });
     window.syncTeacherState();
