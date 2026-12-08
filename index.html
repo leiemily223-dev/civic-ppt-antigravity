@@ -3771,8 +3771,18 @@
     }
   }
 
+  function isGuestAccount(student) {
+    if (!student) return false;
+    if (typeof student === 'string') return student.includes('體驗帳號');
+    return Boolean(student.isGuest || (student.name && String(student.name).includes('體驗帳號')));
+  }
+
+  function isLocalGuestMode() {
+    return stuSeat1 === '體驗帳號' || String(stuName || '').includes('體驗帳號');
+  }
+
   function applyIncomingStudentPayload(data) {
-    if (!data || !data.studentId) return;
+    if (!data || !data.studentId || isGuestAccount(data)) return;
     if (Array.isArray(roomState.kickedStudents) && roomState.kickedStudents.includes(data.studentId)) return;
     const prev = studentsMap[data.studentId];
     if (prev && (prev.updatedAt || 0) > (data.updatedAt || 0)) return;
@@ -4376,7 +4386,7 @@
   }
 
   function getSortedStudentIds(map) {
-    return Object.keys(map).sort((a, b) => {
+    return Object.keys(map).filter(id => !isGuestAccount(map[id])).sort((a, b) => {
       const ka = getStudentSortKey(map[a]);
       const kb = getStudentSortKey(map[b]);
       if (ka !== kb) return ka - kb;
@@ -4409,7 +4419,7 @@
       snap.forEach(d => {
         const data = d.data();
         const sid = data ? (data.studentId || d.id) : null;
-        if (data && data.roomCode === roomCode && sid && !(roomState.kickedStudents || []).includes(sid)) {
+        if (data && data.roomCode === roomCode && sid && !isGuestAccount(data) && !(roomState.kickedStudents || []).includes(sid)) {
           nextMap[sid] = data;
         }
       });
@@ -4652,6 +4662,7 @@
   };
 
   async function pushStudentData() {
+    if (isLocalGuestMode()) return; // 觀課老師體驗帳號：不上傳、不計分、不影響老師版學生作答統計
     const payload = { studentId: stuId, roomCode, name: stuName, answers: stuLocalAnswers, updatedAt: Date.now() };
     studentsMap[stuId] = payload;
     saveCurrentRoomToHistory();
@@ -4721,7 +4732,7 @@
     }
     await pushStudentData();
     renderStudentView();
-    showToast(`${stuName} 已加入課堂！`, 'good');
+    showToast(isLocalGuestMode() ? `${stuName} 已加入課堂（體驗模式：不計入學生分數與作答紀錄）！` : `${stuName} 已加入課堂！`, 'good');
   };
 
   window.stuEnableSelfPractice = function() {
