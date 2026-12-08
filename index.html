@@ -3717,8 +3717,8 @@
 <!-- ==================== 要求二：師生即時同步引擎（免模組阻擋＋HTTPS 443 與 MQTT 雙通道同步） ==================== -->
 <script>
 (function() {
-  const INTERACTIVE_SLIDES = new Set([7, 13, 14, 16, 18, 27, 28, 29, 30, 31, 33]); // 第 8,14,15,17,19,28-32,34 頁（共 11 頁互動）
-  const INTERACTIVE_LIST = [7, 13, 14, 16, 18, 27, 28, 29, 30, 31, 33];
+  const INTERACTIVE_SLIDES = new Set([13, 14, 16, 18, 27, 28, 29, 30, 31, 33]); // 第 14,15,17,19,28-32,34 頁（共 10 頁互動）
+  const INTERACTIVE_LIST = [13, 14, 16, 18, 27, 28, 29, 30, 31, 33];
   const urlParams = new URLSearchParams(window.location.search);
   const isLockedStudentDevice = urlParams.get('role') === 'student' || window.location.hash.indexOf('student') !== -1;
   const hasUrlRoom = Boolean(urlParams.get('room'));
@@ -4561,7 +4561,7 @@
     }
 
     if (statsViewMode === 'summary') {
-      chartArea.innerHTML = `<div style="font-size:13px; font-weight:800; color:#1E3A8A; text-align:center;">共 ${INTERACTIVE_LIST.length} 項互動任務（第 14–15、17、19、30–34、36 頁）</div>`;
+      chartArea.innerHTML = `<div style="font-size:13px; font-weight:800; color:#1E3A8A; text-align:center;">共 ${INTERACTIVE_LIST.length} 項互動任務（第 14–15、17、19、28–32、34 頁）</div>`;
       stuList.innerHTML = ids.length ? ids.map(id => {
         const ansObj = targetStudents[id].answers || {};
         const doneCount = INTERACTIVE_LIST.filter(sIdx => ansObj[sIdx]).length;
@@ -4592,7 +4592,9 @@
     }).join('') : '<div style="color:#94A3B8; font-size:14px;">尚無同學登入</div>';
 
     if (!INTERACTIVE_SLIDES.has(currentIndex)) {
-      chartArea.innerHTML = '<div style="color:#64748B; font-size:14px; text-align:center;">本頁為老師講解頁（學生端鎖定看白板）</div>';
+      chartArea.innerHTML = currentIndex === 7
+        ? '<div style="color:#64748B; font-size:14px; text-align:center;">本頁為同步觀看頁（學生端可點擊同心圓探索，無需提交）</div>'
+        : '<div style="color:#64748B; font-size:14px; text-align:center;">本頁為老師講解頁（學生端鎖定看白板）</div>';
       return;
     }
 
@@ -4604,7 +4606,7 @@
         const pct = submitted.length ? Math.round((counts[e] / submitted.length) * 100) : 0;
         return `<div class="stat-bar-row"><div style="display:flex; justify-content:space-between; font-size:14px; font-weight:800;"><span>${e}</span><span>${counts[e]} 票</span></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:${pct}%"></div></div></div>`;
       }).join('');
-    } else if (currentIndex >= 29 && currentIndex <= 33) {
+    } else if (currentIndex >= 27 && currentIndex <= 31) {
       const opts = ['A', 'B', 'C', 'D'];
       const counts = { A: 0, B: 0, C: 0, D: 0 };
       submitted.forEach(id => { const c = targetStudents[id].answers[currentIndex].choice; if (counts[c] !== undefined) counts[c]++; });
@@ -4612,9 +4614,9 @@
         const pct = submitted.length ? Math.round((counts[o] / submitted.length) * 100) : 0;
         return `<div class="stat-bar-row"><div style="display:flex; justify-content:space-between; font-size:14px; font-weight:800;"><span>選項 ${o}</span><span>${counts[o]} 人 (${pct}%)</span></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:${pct}%"></div></div></div>`;
       }).join('');
-    } else if (currentIndex === 35) {
+    } else if (currentIndex === 33) {
       chartArea.innerHTML = submitted.length ? submitted.map(id => {
-        const tasks = targetStudents[id].answers[35].tasks || [];
+        const tasks = targetStudents[id].answers[33].tasks || [];
         return `<div style="font-size:13px; padding:6px 0; border-bottom:1px solid #E2E8F0;"><b>${targetStudents[id].name}</b>：${tasks.join('、')}</div>`;
       }).join('') : '<div style="color:#64748B; font-size:14px; text-align:center;">等待同學提交今晚愛家承諾...</div>';
     } else {
@@ -4842,7 +4844,8 @@
         <button class="btn" style="font-size:13px;" onclick="stuExitSelfPractice()">↩ 返回跟隨老師進度</button>
       </div>` : '';
 
-    if (!stuSelfPractice && (roomState.forceWhiteboard || !INTERACTIVE_SLIDES.has(idx))) {
+    const isStudentSyncPage = INTERACTIVE_SLIDES.has(idx) || idx === 7;
+    if (!stuSelfPractice && (roomState.forceWhiteboard || !isStudentSyncPage)) {
       const unlockDuringClassHtml = (!roomState.forceWhiteboard && roomState.allowSelfPractice)
         ? `<button class="btn" style="justify-content:center; background:#EFF6FF; border-color:#3B82F6; color:#1D4ED8;" onclick="stuEnableSelfPractice()">🔓 老師已開放：進入自學體驗全部 10 個互動頁</button>`
         : '';
@@ -4851,7 +4854,7 @@
           <div style="font-size:66px;">👀</div>
           <h2 style="font-size:32px; font-weight:900; color:#78350F;">請看白板</h2>
           <div style="font-size:18px; font-weight:800; color:#C2410C; background:#FEF3C7; padding:9px 20px; border-radius:999px; display:inline-block;">老師正在講解：${curTitle}</div>
-          <p style="font-size:17px; font-weight:700; color:#475569; max-width:560px; line-height:1.5;">請專心聽老師講解，翻到互動頁（第 8、14–15、17、19、28–32、34 頁）時這裡會自動顯示與老師同步的互動畫面！</p>
+          <p style="font-size:17px; font-weight:700; color:#475569; max-width:560px; line-height:1.5;">請專心聽老師講解，翻到互動頁（第 14–15、17、19、28–32、34 頁）時這裡會自動顯示與老師同步的互動畫面！</p>
           ${unlockDuringClassHtml}
         </div>`;
       return;
@@ -4905,7 +4908,7 @@
           ${rec && rec.feedbackHtml ? `<div style="font-size:18px; font-weight:900; text-align:center;">${rec.feedbackHtml}</div>` : ''}
         </div>`;
 
-    // ==================== 第 9 頁（idx 8）：愛家庭、愛國家（對齊老師端左清單＋右同心圓 SVG） ====================
+    // ==================== 第 8 頁（idx 7）：愛家庭、愛國家（純同步畫面，點擊同心圓觀看，無需提交） ====================
     } else if (idx === 7) {
       const tipData = stuS6ActiveRing ? s6RingData[stuS6ActiveRing] : null;
       const tipHtml = tipData
@@ -4915,9 +4918,8 @@
         <div class="stu-slide-frame">
           <div class="slide-header">
             <div class="slide-title">愛家庭、愛國家</div>
-            ${headerTag('點擊同心圓探索')}
+            <div class="slide-tag">同步畫面（點擊同心圓觀看）</div>
           </div>
-          ${renderSubmittedBanner(7)}
           <div class="slide-body">
             <ul class="big-list">
               <li style="border-color:#DC2626;">古人說：<span class="kw-red">「修身、齊家、治國、平天下」</span></li>
@@ -4935,9 +4937,6 @@
               </svg>
               <div id="stuS6Tip" class="s6-tip-box">${tipHtml}</div>
             </div>
-          </div>
-          <div style="display:flex; justify-content:flex-end;">
-            <button class="action-btn green" onclick="stuSubmitSimple(7, '已提交「我明白了」給老師！')">${isDone ? '✅ 已提交答案' : '✅ 我明白了！提交答案'}</button>
           </div>
         </div>`;
 
@@ -5120,7 +5119,7 @@
       const kd = KAHOOT_DATA[idx];
       const qNum = idx - 26;
       const myChoice = stuLocalAnswers[idx] ? stuLocalAnswers[idx].choice : null;
-      const revealed = stuSelfPractice ? !!myChoice : (roomState.kahootRevealed && roomState.kahootRevealed[kd.id]);
+      const revealed = !!myChoice;
       const optClass = { A: 'k-a', B: 'k-b', C: 'k-c', D: 'k-d' };
       pageHtml = `
         <div class="stu-slide-frame">
@@ -5137,7 +5136,6 @@
               return `<div class="k-opt ${optClass[k]} ${isPicked ? 'circled' : ''} ${isCorrectBadge ? 'show-correct' : ''}" onclick="stuPickKahoot(${idx}, '${k}')"><span class="ans-badge">✔ 正確答案</span>${kd.opts[k]}</div>`;
             }).join('')}
           </div>
-          ${myChoice && !revealed ? `<div style="text-align:center; font-size:17px; font-weight:900; color:#1D4ED8; background:#DBEAFE; padding:10px 14px; border-radius:14px;">🔒 已提交並鎖定選項 ${myChoice}，等待老師公佈正確答案…</div>` : ''}
           ${revealed ? `<div style="text-align:center; font-size:19px; font-weight:900; padding:12px 16px; border-radius:14px; background:${myChoice === kd.ans ? '#DCFCE7; color:#166534;' : '#FEE2E2; color:#991B1B;'}">${myChoice === kd.ans ? '🎉 太棒了！你答對了！' : `💪 正確答案是選項 ${kd.ans}，下次加油！`}</div>` : ''}
         </div>`;
 
@@ -5427,6 +5425,10 @@
   };
 
   window.stuPickKahoot = async function(slideIdx, choice) {
+    if (stuLocalAnswers[slideIdx] && stuLocalAnswers[slideIdx].choice) {
+      showToast('你已經提交過這題答案囉！', 'warn');
+      return;
+    }
     const kd = KAHOOT_DATA[slideIdx];
     const isRight = kd && kd.ans === choice;
     stuLocalAnswers[slideIdx] = { choice, score: isRight ? 100 : 0, summaryText: `選 ${choice}${isRight ? '✔' : ''}`, submittedAt: Date.now() };
