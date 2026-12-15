@@ -1666,8 +1666,8 @@
       <div style="display:flex; flex-direction:column; gap:12px;">
         <div style="background:#FFFFFF; border:2px solid #E7DFD3; border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:10px;">
           <div style="font-size:17px; font-weight:900; color:#1E293B;">🎮 課堂主導權控制</div>
-          <button class="action-btn green" id="syncStartBtn" style="width:100%; justify-content:center;" onclick="toggleClassStarted()">▶️ 開始同步上課（解除學生等待）</button>
-          <button class="action-btn secondary" id="forceBoardBtn" style="width:100%; justify-content:center;" onclick="toggleForceWhiteboard()">👀 強制全班看白板：關閉</button>
+          <button class="action-btn amber" id="syncStartBtn" style="width:100%; justify-content:center;" onclick="toggleClassStarted()">⏸️ 上課同步中（點擊讓學生等待）</button>
+          <button class="action-btn amber" id="forceBoardBtn" style="width:100%; justify-content:center;" onclick="toggleForceWhiteboard()">🔒 強制全班看白板：開啟中</button>
           <button class="action-btn secondary" id="allowSelfPracticeBtn" style="width:100%; justify-content:center;" onclick="toggleAllowSelfPractice()">🔒 學生自學體驗權限：已鎖定</button>
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <div id="syncStatusText" style="font-size:14px; font-weight:800; color:#15803D;">🟢 雲端跨裝置同步已連線（預覽模式）</div>
@@ -1850,9 +1850,12 @@
 
   <!-- 分頁 5：小組快速加分板 -->
   <div class="tb-pane" id="tbPane_score">
-    <div style="display:flex; align-items:center; justify-content:space-between;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
       <span style="font-size:13px; font-weight:900; color:#78350F;">⭐ 同學即時獎勵星星</span>
-      <button type="button" class="btn" style="font-size:12px; padding:3px 8px;" onclick="resetTeamScores()">↺ 全部歸零</button>
+      <div style="display:flex; gap:4px;">
+        <button type="button" class="btn" style="font-size:12px; padding:3px 8px; background:#DCFCE7; border-color:#86EFAC; color:#166534; font-weight:900;" onclick="addAllTeamScores(1)">⭐ 全部加分 (+1)</button>
+        <button type="button" class="btn" style="font-size:12px; padding:3px 8px;" onclick="resetTeamScores()">↺ 全部歸零</button>
+      </div>
     </div>
     <div id="toolboxScoreList" style="display:flex; flex-direction:column; gap:6px; max-height:260px; overflow-y:auto;"></div>
   </div>
@@ -2146,19 +2149,10 @@
   <div class="slide" data-part="第一部分：引入活動（第 1–8 頁）" data-title="第 6 頁：澳門法律：家庭的權利與義務">
     <div class="slide-header editable-item">
       <div class="slide-title editable-text">澳門法律：家庭的權利與義務</div>
-      <div style="display:flex; gap:8px;">
-        <button class="action-btn amber" onclick="revealNextBlur('s6Law')">👆 顯示下一項</button>
-        <button class="action-btn secondary" onclick="resetBlurGroup('s6Law')">↺ 全部模糊</button>
-      </div>
+      <div class="slide-tag editable-text">澳門法律與家庭</div>
     </div>
-    <div class="slide-body">
-      <ul class="big-list editable-item" id="s6LawList" style="gap:12px;">
-        <li class="blur-item is-blurred" style="border-color:#1D4ED8; font-size:22px;" onclick="this.classList.remove('is-blurred')"><span class="kw-blue">【權利】</span>：你可以去做、受保護的事</li>
-        <li class="blur-item is-blurred" style="border-color:#DC2626; font-size:22px;" onclick="this.classList.remove('is-blurred')"><span class="kw-red">【義務】</span>：你應該、必須去做的責任</li>
-        <li class="blur-item is-blurred" style="border-color:#D97706; font-size:21px;" onclick="this.classList.remove('is-blurred')"><span class="kw-amber">《家庭政策綱要法》第 2 條</span>：<br>家人要團結、互相尊重、合作、負責和互助</li>
-        <li class="blur-item is-blurred" style="border-color:#15803D; font-size:21px;" onclick="this.classList.remove('is-blurred')"><span class="kw-green">第 7 條</span>：父母扶助及教育子女，是基本權利和義務</li>
-      </ul>
-      <div class="visual-box editable-item" style="background:#FFFDF8;">
+    <div class="slide-body single-col" style="align-items:center; justify-content:center;">
+      <div class="visual-box editable-item" style="background:#FFFDF8; width:100%; max-width:760px; height:100%;">
         <svg viewBox="0 0 420 350" xmlns="http://www.w3.org/2000/svg">
           <!-- 上半：權利 vs 義務天平卡片 -->
           <rect x="14" y="14" width="186" height="118" rx="18" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"></rect>
@@ -3846,7 +3840,7 @@
   let bc = null;
   let lastStateTs = 0;
   let lastStuAutoPushTs = 0;
-  let roomState = { slideIndex: 0, started: false, forceWhiteboard: false, allowSelfPractice: false, s14Revealed: false, kahootRevealed: {}, kickedStudents: [] };
+  let roomState = { slideIndex: 0, started: true, forceWhiteboard: true, allowSelfPractice: false, s14Revealed: false, kahootRevealed: {}, kickedStudents: [] };
   let studentsMap = {}; // { studentId: { name, roomCode, answers: { [slideIndex]: payload }, updatedAt } }
 
   // 歷史課室紀錄儲存（localStorage，切換新課室碼後仍可查閱過往學生完成紀錄）
@@ -4006,12 +4000,13 @@
     sessionId = Math.random().toString(36).slice(2, 6);
     viewingRoomCode = roomCode;
     studentsMap = {};
-    roomState = { slideIndex: currentIndex, started: false, forceWhiteboard: false, allowSelfPractice: false, s14Revealed: !!window.s14Revealed, kahootRevealed: window.kahootRevealed || {}, kickedStudents: [] };
+    roomState = { slideIndex: currentIndex, started: true, forceWhiteboard: true, allowSelfPractice: false, s14Revealed: !!window.s14Revealed, kahootRevealed: window.kahootRevealed || {}, kickedStudents: [] };
 
     const startBtn = document.getElementById('syncStartBtn');
-    if (startBtn) { startBtn.textContent = '▶️ 開始同步上課（解除學生等待）'; startBtn.className = 'action-btn green'; }
+    if (startBtn) { startBtn.textContent = '⏸️ 上課同步中（點擊讓學生等待）'; startBtn.className = 'action-btn amber'; }
     const forceBtn = document.getElementById('forceBoardBtn');
-    if (forceBtn) { forceBtn.textContent = '👀 強制全班看白板：關閉'; forceBtn.className = 'action-btn secondary'; }
+    if (forceBtn) { forceBtn.textContent = '🔒 強制全班看白板：開啟中'; forceBtn.className = 'action-btn amber'; }
+    updateAllSlideLockBtns();
     const selfBtn = document.getElementById('allowSelfPracticeBtn');
     if (selfBtn) { selfBtn.textContent = '🔒 學生自學體驗權限：已鎖定'; selfBtn.className = 'action-btn secondary'; }
 
@@ -4644,12 +4639,61 @@
     showToast(roomState.started ? '已開始同步上課，學生畫面將跟隨老師！' : '已切換為等待老師指令畫面', 'good');
   };
 
+  const LOCK_SLIDE_INDICES = [7, 13, 14, 16, 18, 27, 28, 29, 30, 31, 33];
+
+  function updateAllSlideLockBtns() {
+    const locked = !!roomState.forceWhiteboard;
+    document.querySelectorAll('.slide-lock-btn').forEach(btn => {
+      btn.textContent = locked ? '🔒 強制看白板' : '🔓 已解鎖互動';
+      btn.className = locked ? 'action-btn amber slide-lock-btn' : 'action-btn green slide-lock-btn';
+      btn.title = locked ? '點擊解鎖，讓學生 iPad 顯示本頁互動' : '點擊鎖定，強制全班學生看白板';
+    });
+  }
+
+  function initSlideLockButtons() {
+    if (activeRole !== 'teacher' && isLockedStudentDevice) return;
+    LOCK_SLIDE_INDICES.forEach(idx => {
+      const s = slides[idx];
+      if (!s) return;
+      const header = s.querySelector('.slide-header');
+      if (!header || header.querySelector('.slide-lock-btn')) return;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'action-btn amber slide-lock-btn';
+      btn.onclick = () => window.toggleForceWhiteboard();
+
+      const rightDiv = header.querySelector(':scope > div[style*="display:flex"]');
+      if (rightDiv) {
+        rightDiv.style.alignItems = 'center';
+        rightDiv.style.flexWrap = 'wrap';
+        rightDiv.appendChild(btn);
+      } else {
+        const tag = header.querySelector(':scope > .slide-tag');
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
+        if (tag) {
+          header.replaceChild(wrap, tag);
+          wrap.appendChild(tag);
+        } else {
+          header.appendChild(wrap);
+        }
+        wrap.appendChild(btn);
+      }
+    });
+    updateAllSlideLockBtns();
+  }
+
   window.toggleForceWhiteboard = function() {
     roomState.forceWhiteboard = !roomState.forceWhiteboard;
     const btn = document.getElementById('forceBoardBtn');
-    btn.textContent = roomState.forceWhiteboard ? '👀 強制全班看白板：開啟中' : '👀 強制全班看白板：關閉';
-    btn.className = roomState.forceWhiteboard ? 'action-btn amber' : 'action-btn secondary';
+    if (btn) {
+      btn.textContent = roomState.forceWhiteboard ? '🔒 強制全班看白板：開啟中' : '👀 強制全班看白板：關閉';
+      btn.className = roomState.forceWhiteboard ? 'action-btn amber' : 'action-btn secondary';
+    }
+    updateAllSlideLockBtns();
     window.syncTeacherState();
+    showToast(roomState.forceWhiteboard ? '🔒 已鎖定：學生端強制看白板' : '🔓 已解鎖：學生 iPad 立即顯示互動畫面！', roomState.forceWhiteboard ? 'warn' : 'good');
   };
 
   window.toggleAllowSelfPractice = function() {
@@ -5599,6 +5643,7 @@
       document.getElementById('stuRoomBadge').textContent = `課室：${roomCode}`;
       renderStudentView();
     } else {
+      initSlideLockButtons();
       saveCurrentRoomToHistory();
       renderHistoryDropdown();
     }
@@ -6026,12 +6071,30 @@
 
   // ---------- 5. 小組快速加分板 ----------
   let teamScores = {};
+  function getScoreboardKeys() {
+    const map = typeof window.getStudentsMapForTools === 'function' ? window.getStudentsMapForTools() : {};
+    const liveNames = Array.from(new Set(
+      Object.values(map)
+        .filter(s => s && s.name && !s.isGuest && !String(s.name).includes('體驗帳號'))
+        .map(s => String(s.name).trim())
+    ));
+    if (!liveNames.length) {
+      return ['1 號同學', '2 號同學', '3 號同學', '4 號同學', '5 號同學', '6 號同學'];
+    }
+    return liveNames.sort((a, b) => {
+      const ma = String(a).match(/(\d+)/);
+      const mb = String(b).match(/(\d+)/);
+      const ka = ma ? parseInt(ma[1], 10) : Number.MAX_SAFE_INTEGER;
+      const kb = mb ? parseInt(mb[1], 10) : Number.MAX_SAFE_INTEGER;
+      if (ka !== kb) return ka - kb;
+      return String(a).localeCompare(String(b), 'zh-Hant');
+    });
+  }
+
   function renderTeamScores() {
     const listEl = document.getElementById('toolboxScoreList');
     if (!listEl) return;
-    const map = typeof window.getStudentsMapForTools === 'function' ? window.getStudentsMapForTools() : {};
-    const liveNames = Object.values(map).map(s => s && s.name).filter(Boolean);
-    const keys = liveNames.length ? liveNames : ['1 號同學', '2 號同學', '3 號同學', '4 號同學', '5 號同學', '6 號同學'];
+    const keys = getScoreboardKeys();
     listEl.innerHTML = keys.map(name => {
       const sc = teamScores[name] || 0;
       const safe = name.replace(/'/g, "\\'");
@@ -6051,6 +6114,16 @@
     teamScores[name] = Math.max(0, (teamScores[name] || 0) + delta);
     if (delta > 0) window.playClassSound('correct');
     renderTeamScores();
+  };
+
+  window.addAllTeamScores = function(delta = 1) {
+    const keys = getScoreboardKeys();
+    keys.forEach(name => {
+      teamScores[name] = Math.max(0, (teamScores[name] || 0) + delta);
+    });
+    if (delta > 0) window.playClassSound('correct');
+    renderTeamScores();
+    showToast(`⭐ 已為全部 ${keys.length} 位同學各加 ${delta} 分！`, 'good');
   };
 
   window.resetTeamScores = function() {
