@@ -2149,10 +2149,17 @@
   <div class="slide" data-part="第一部分：引入活動（第 1–8 頁）" data-title="第 6 頁：澳門法律：家庭的權利與義務">
     <div class="slide-header editable-item">
       <div class="slide-title editable-text">澳門法律：家庭的權利與義務</div>
-      <div class="slide-tag editable-text">澳門法律與家庭</div>
+      <div style="display:flex; gap:8px;">
+        <button class="action-btn amber" onclick="revealNextBlur('s6Law')">👆 顯示下一項</button>
+        <button class="action-btn secondary" onclick="resetBlurGroup('s6Law')">↺ 全部模糊</button>
+      </div>
     </div>
-    <div class="slide-body single-col" style="align-items:center; justify-content:center;">
-      <div class="visual-box editable-item" style="background:#FFFDF8; width:100%; max-width:760px; height:100%;">
+    <div class="slide-body">
+      <ul class="big-list editable-item" id="s6LawList" style="gap:16px;">
+        <li class="blur-item is-blurred" style="border-color:#D97706; font-size:21px;" onclick="this.classList.remove('is-blurred')"><span class="kw-amber">《家庭政策綱要法》第 2 條</span>：<br>家人要團結、互相尊重、合作、負責和互助</li>
+        <li class="blur-item is-blurred" style="border-color:#15803D; font-size:21px;" onclick="this.classList.remove('is-blurred')"><span class="kw-green">第 7 條</span>：父母扶助及教育子女，是基本權利和義務</li>
+      </ul>
+      <div class="visual-box editable-item" style="background:#FFFDF8;">
         <svg viewBox="0 0 420 350" xmlns="http://www.w3.org/2000/svg">
           <!-- 上半：權利 vs 義務天平卡片 -->
           <rect x="14" y="14" width="186" height="118" rx="18" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"></rect>
